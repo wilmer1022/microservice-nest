@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  nats:
+    image: nats
+    ports:
+      - 8222:8222
+      - 4222:4222
+    command: '--cluster_name NATS --cluster nats://0.0.0.0:6222 --http_port 8222 '
+    networks: ['nats']
+  orders-ms-db:
+    image: mysql
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_USER=wdguarin
+      - MYSQL_PASSWORD=ana741arce
+      - MYSQL_DATABASE=orders
+    ports:
+      - 3306:3306
+    volumes:
+      - ~/apps/backup/orders-ms:/docker-entrypoint-initdb.d/1.sql
+  products-ms-db:
+    image: postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=wdguarin
+      - POSTGRES_PASSWORD=ana741arce
+    ports:
+      - 5432:5432
+    volumes:
+      - ~/apps/backup/products-ms:/var/lib/postgresql/data
+
+networks:
+  nats:
+    name: nats
+
